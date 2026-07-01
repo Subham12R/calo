@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { Easing, withTiming } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Glass } from "@/components/common/Glass";
 import { colors } from "@/constants/colors";
@@ -76,6 +76,7 @@ export function RemainingCaloriesSheet({
         style={{ position: "absolute", left: 20, right: 20, bottom: bottomOffset, transformOrigin: "bottom" }}
       >
         <Glass
+          tintColor="rgba(255, 255, 255, 0.78)"
           style={{
             borderRadius: 28,
             padding: 20,

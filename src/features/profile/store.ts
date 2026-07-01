@@ -4,14 +4,15 @@ import type { AISettings, UserGoals, UserProfile } from "@/types/user";
 const STORAGE_KEY = "profile";
 
 const DEFAULT_PROFILE: UserProfile = {
-  name: "Alex Rivera",
-  weightKg: 72,
-  heightCm: 175,
-  age: 28,
+  name: "",
+  weightKg: 70,
+  heightCm: 170,
+  age: 25,
   sex: "male",
   activityLevel: "moderate",
-  goals: { dailyCalories: 2200, protein: 120, carbs: 200, fat: 65 },
+  goals: { dailyCalories: 2000, protein: 100, carbs: 200, fat: 65 },
   aiSettings: { useWebSearch: true, showSources: true },
+  hasOnboarded: false,
 };
 
 type Listener = () => void;

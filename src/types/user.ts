@@ -24,4 +24,5 @@ export interface UserProfile {
   activityLevel: ActivityLevel;
   goals: UserGoals;
   aiSettings: AISettings;
+  hasOnboarded: boolean;
 }

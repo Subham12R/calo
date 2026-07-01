@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
-import { Flame } from "lucide-react-native";
+import { Redirect } from "expo-router";
 
-import { Icon } from "@/components/common/Icon";
 import { Screen } from "@/components/common/Screen";
 import { ScreenHeader } from "@/components/common/ScreenHeader";
 import { Title } from "@/components/common/Typography";
 import { BottomDock } from "@/components/navigation/BottomDock";
+import { StreakFlame } from "@/components/navigation/StreakFlame";
 import { NoteCard } from "@/components/note/NoteCard";
 import { NoteInput } from "@/components/note/NoteInput";
 import { RemainingCaloriesSheet } from "@/components/note/RemainingCaloriesSheet";
@@ -51,12 +51,16 @@ export default function Home() {
     });
   };
 
+  if (!profile.hasOnboarded) {
+    return <Redirect href="/onboarding" />;
+  }
+
   return (
     <Screen>
       <ScreenHeader
         right={
           <View className="flex-row items-center gap-1">
-            <Icon icon={Flame} size={18} color={colors.streak} />
+            <StreakFlame streak={streak} size={18} />
             <Text className="text-[15px] font-semibold" style={{ color: colors.streak }}>
               {streak}
             </Text>

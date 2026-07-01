@@ -14,6 +14,6 @@ export function estimateNutrition(text: string): NutritionSummary {
     carbs,
     fat,
     confidence: 55,
-    foods: [{ name: text, calories, protein, carbs, fat }],
+    foods: [{ name: text, calories, protein, carbs, fat, quantity: { amount: 1, unit: "serving" } }],
   };
 }

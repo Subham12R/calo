@@ -17,6 +17,7 @@ const NutritionSchema = z.object({
       protein: z.number(),
       carbs: z.number(),
       fat: z.number(),
+      quantity: z.object({ amount: z.number(), unit: z.string() }),
     }),
   ),
 });
@@ -32,7 +33,12 @@ const SYSTEM_PROMPT =
   "You are a nutrition estimation assistant for a food-logging app called Calo. " +
   "Given a short note describing what someone ate, classify the meal and estimate " +
   "calories and macros as realistically as possible. If web context is provided, use it " +
-  "to ground your estimate against real nutrition data.";
+  "to ground your estimate against real nutrition data. " +
+  "Report confidence as an integer from 0 to 100 (not a 0-1 fraction) representing how " +
+  "confident you are in the estimate. " +
+  "For each food item, include a quantity as {amount: number, unit: string}. If the note states " +
+  "an amount (e.g. \"2 slices\", \"150g\", \"1 cup\"), use that exact amount and unit. If no amount " +
+  "is stated, estimate a realistic average single-serving quantity for that food.";
 
 function buildUserPrompt({ text, context }: ParseNoteOptions): string {
   return context ? `Note: "${text}"\n\nRelevant web context:\n${context}` : `Note: "${text}"`;
@@ -78,7 +84,8 @@ async function parseWithOpenAI(options: ParseNoteOptions): Promise<NutritionEsti
     'Respond with ONLY a single JSON object, no markdown or commentary, matching this shape: ' +
     '{"meal": "Breakfast" | "Lunch" | "Dinner" | "Snack", "calories": number, "protein": number, ' +
     '"carbs": number, "fat": number, "confidence": number, ' +
-    '"foods": [{"name": string, "calories": number, "protein": number, "carbs": number, "fat": number}]}';
+    '"foods": [{"name": string, "calories": number, "protein": number, "carbs": number, "fat": number, ' +
+    '"quantity": {"amount": number, "unit": string}}]}';
 
   const response = await client.chat.completions.create({
     model,
@@ -103,13 +110,15 @@ async function parseWithOpenAI(options: ParseNoteOptions): Promise<NutritionEsti
 }
 
 function roundEstimate(estimate: NutritionEstimate): NutritionEstimate {
+  const confidence = estimate.confidence <= 1 ? estimate.confidence * 100 : estimate.confidence;
+
   return {
     ...estimate,
     calories: Math.round(estimate.calories),
     protein: Math.round(estimate.protein),
     carbs: Math.round(estimate.carbs),
     fat: Math.round(estimate.fat),
-    confidence: Math.round(estimate.confidence),
+    confidence: Math.round(confidence),
     foods: estimate.foods.map((food) => ({
       ...food,
       calories: Math.round(food.calories),

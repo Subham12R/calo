@@ -1,7 +1,8 @@
-import { ScrollView, Text, View } from "react-native";
 import Constants from "expo-constants";
-import { Cpu, Database, Sparkles } from "lucide-react-native";
+import { Image } from "expo-image";
 import type { LucideIcon } from "lucide-react-native";
+import { Cpu, Database } from "lucide-react-native";
+import { ScrollView, Text, View } from "react-native";
 
 import { Icon } from "@/components/common/Icon";
 import { Screen } from "@/components/common/Screen";
@@ -53,7 +54,11 @@ export default function AboutScreen() {
             className="items-center justify-center"
             style={{ height: 72, width: 72, borderRadius: radius.xl, backgroundColor: colors.accent }}
           >
-            <Icon icon={Sparkles} size={32} color={colors.surface} />
+            <Image
+              source={require("../../assets/expo.icon/Assets/logo.png")}
+              style={{ height: 130, width: 120 }}
+              contentFit="cover"
+            />
           </View>
           <Text className="text-[20px] font-semibold" style={{ color: colors.ink }}>
             Calo

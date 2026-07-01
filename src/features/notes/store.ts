@@ -1,4 +1,3 @@
-import { getSeedNotes } from "@/features/notes/api";
 import { getItem, setItem } from "@/services/storage";
 import type { Note } from "@/types/note";
 
@@ -6,7 +5,7 @@ const STORAGE_KEY = "notes";
 
 type Listener = () => void;
 
-let notes: Note[] = getItem<Note[]>(STORAGE_KEY) ?? getSeedNotes();
+let notes: Note[] = getItem<Note[]>(STORAGE_KEY) ?? [];
 const listeners = new Set<Listener>();
 
 function persist() {

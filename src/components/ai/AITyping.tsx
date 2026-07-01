@@ -1,34 +1,49 @@
 import { useEffect } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import { View } from "react-native";
+import Animated, {
+  Easing,
+  interpolateColor,
+  type SharedValue,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
 
 const LABEL = "Thinking…";
-const TEXT_STYLE = { fontSize: 17, fontWeight: "600" as const, letterSpacing: 0.2, color: "#9CA3AF" };
-const SWEEP_WIDTH = 70;
+const BASE_COLOR = "#B9BEC7";
+const HIGHLIGHT_COLOR = "#3A3F47";
+const WAVE_WIDTH = 4;
+const CHAR_STYLE = { fontSize: 17, fontWeight: "600" as const, letterSpacing: 0.2 };
 
-export function AITyping() {
-  const translateX = useSharedValue(-SWEEP_WIDTH);
-
-  useEffect(() => {
-    translateX.value = withRepeat(withTiming(160, { duration: 1100, easing: Easing.linear }), -1, false);
-  }, [translateX]);
-
-  const sweepStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: translateX.value }],
-  }));
+function ShimmerChar({ char, index, progress }: { char: string; index: number; progress: SharedValue<number> }) {
+  const style = useAnimatedStyle(() => {
+    const distance = Math.abs(progress.value - index);
+    const t = Math.max(0, 1 - distance / WAVE_WIDTH);
+    return { color: interpolateColor(t, [0, 1], [BASE_COLOR, HIGHLIGHT_COLOR]) };
+  });
 
   return (
-    <View style={{ alignSelf: "flex-start", overflow: "hidden" }}>
-      <Text style={TEXT_STYLE}>{LABEL}</Text>
-      <Animated.View style={[{ position: "absolute", top: 0, bottom: 0, width: SWEEP_WIDTH }, sweepStyle]}>
-        <LinearGradient
-          colors={["transparent", "rgba(255,255,255,0.85)", "transparent"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={StyleSheet.absoluteFill}
-        />
-      </Animated.View>
+    <Animated.Text style={[CHAR_STYLE, style]}>{char === " " ? " " : char}</Animated.Text>
+  );
+}
+
+export function AITyping() {
+  const progress = useSharedValue(-WAVE_WIDTH);
+
+  useEffect(() => {
+    progress.value = withRepeat(
+      withTiming(LABEL.length + WAVE_WIDTH, { duration: 1400, easing: Easing.linear }),
+      -1,
+      false,
+    );
+  }, [progress]);
+
+  return (
+    <View style={{ flexDirection: "row", alignSelf: "flex-start" }}>
+      {LABEL.split("").map((char, index) => (
+        <ShimmerChar key={index} char={char} index={index} progress={progress} />
+      ))}
     </View>
   );
 }

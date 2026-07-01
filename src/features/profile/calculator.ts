@@ -44,6 +44,16 @@ export function computeRecommendedCalories(input: RecommendedCaloriesInput): num
   return Math.round(computeBMR(input) * ACTIVITY_MULTIPLIERS[input.activityLevel]);
 }
 
+export function computeRecommendedGoals(input: RecommendedCaloriesInput) {
+  const dailyCalories = computeRecommendedCalories(input);
+  return {
+    dailyCalories,
+    protein: Math.round((dailyCalories * 0.3) / 4),
+    carbs: Math.round((dailyCalories * 0.4) / 4),
+    fat: Math.round((dailyCalories * 0.3) / 9),
+  };
+}
+
 export function computeBMI(weightKg: number, heightCm: number): number {
   const heightM = heightCm / 100;
   return weightKg / (heightM * heightM);

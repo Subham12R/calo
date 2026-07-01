@@ -1,12 +1,17 @@
 export type Meal = "Breakfast" | "Lunch" | "Dinner" | "Snack";
 
+export interface FoodQuantity {
+  amount: number;
+  unit: string;
+}
+
 export interface FoodItem {
   name: string;
   calories: number;
   protein: number;
   carbs: number;
   fat: number;
-  quantity?: string;
+  quantity: FoodQuantity;
 }
 
 export interface NutritionSource {

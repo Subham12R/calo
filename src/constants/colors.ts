@@ -8,7 +8,7 @@ export const colors = {
   dot: "rgba(17, 17, 17, 0.2)",
   progressTrack: "rgba(17, 17, 17, 0.08)",
   card: "#F1F2F4",
-  accent: "#3B82F6",
+  accent: "#171717",
   accentStrong: "#0055FF",
   icon: "#1F2937",
   danger: "#EF4444",

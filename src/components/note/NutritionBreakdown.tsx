@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Alert, Platform, Pressable, Text, View } from "react-native";
+import { Alert, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
 import { ChevronUp, Trash2 } from "lucide-react-native";
@@ -10,7 +10,9 @@ import { colors } from "@/constants/colors";
 import { radius } from "@/constants/radius";
 import { getFoodEmoji } from "@/features/nutrition/emoji";
 import { useProfile } from "@/features/profile/hooks";
-import type { NutritionSummary } from "@/types/nutrition";
+import type { FoodItem, NutritionSummary } from "@/types/nutrition";
+
+const DEFAULT_QUANTITY = { amount: 1, unit: "serving" };
 
 interface NutritionBreakdownProps {
   noteText: string;
@@ -40,6 +42,37 @@ export function NutritionBreakdown({ noteText, nutrition, onCollapse, onDelete, 
       { text: "Cancel", style: "cancel" },
       { text: "Delete", style: "destructive", onPress: onDelete },
     ]);
+  };
+
+  const handleQuantityChange = (index: number, newAmount: number) => {
+    const target = nutrition.foods[index];
+    const oldAmount = target.quantity?.amount ?? DEFAULT_QUANTITY.amount;
+    const ratio = oldAmount > 0 ? newAmount / oldAmount : 1;
+
+    const foods = nutrition.foods.map((food, i) =>
+      i === index
+        ? {
+            ...food,
+            quantity: { amount: newAmount, unit: food.quantity?.unit ?? DEFAULT_QUANTITY.unit },
+            calories: Math.round(food.calories * ratio),
+            protein: Math.round(food.protein * ratio),
+            carbs: Math.round(food.carbs * ratio),
+            fat: Math.round(food.fat * ratio),
+          }
+        : food,
+    );
+
+    const totals = foods.reduce(
+      (acc, food) => ({
+        calories: acc.calories + food.calories,
+        protein: acc.protein + food.protein,
+        carbs: acc.carbs + food.carbs,
+        fat: acc.fat + food.fat,
+      }),
+      { calories: 0, protein: 0, carbs: 0, fat: 0 },
+    );
+
+    onSave?.({ text: noteText, nutrition: { ...nutrition, foods, ...totals } });
   };
 
   return (
@@ -94,13 +127,13 @@ export function NutritionBreakdown({ noteText, nutrition, onCollapse, onDelete, 
       ) : null}
 
       <View className="gap-2">
-        {nutrition.foods.map((food) => (
-          <View key={food.name} className="flex-row items-center gap-2">
+        {nutrition.foods.map((food, index) => (
+          <View key={`${food.name}-${index}`} className="flex-row items-center gap-2">
             <Text className="text-[16px]">{getFoodEmoji(food.name)}</Text>
             <Text className="flex-1 text-[14px]" style={{ color: colors.ink }}>
               {food.name}
-              {food.quantity ? <Text style={{ color: colors.inkMuted }}> ({food.quantity})</Text> : null}
             </Text>
+            <EditableQuantity food={food} onChangeAmount={(amount) => handleQuantityChange(index, amount)} />
           </View>
         ))}
       </View>
@@ -142,6 +175,59 @@ export function NutritionBreakdown({ noteText, nutrition, onCollapse, onDelete, 
         />
       ) : null}
     </View>
+  );
+}
+
+function EditableQuantity({ food, onChangeAmount }: { food: FoodItem; onChangeAmount: (amount: number) => void }) {
+  const quantity = food.quantity ?? DEFAULT_QUANTITY;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(quantity.amount));
+
+  const commit = () => {
+    const parsed = Number(draft);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      onChangeAmount(parsed);
+    } else {
+      setDraft(String(quantity.amount));
+    }
+    setEditing(false);
+  };
+
+  if (editing) {
+    return (
+      <View className="flex-row items-center gap-1">
+        <TextInput
+          autoFocus
+          value={draft}
+          onChangeText={setDraft}
+          onBlur={commit}
+          onSubmitEditing={commit}
+          returnKeyType="done"
+          keyboardType="numeric"
+          selectTextOnFocus
+          className="text-right text-[13px] font-medium"
+          style={{ color: colors.ink, outlineWidth: 0, minWidth: 28 }}
+        />
+        <Text className="text-[13px] font-medium" style={{ color: colors.inkMuted }}>
+          {quantity.unit}
+        </Text>
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      onPress={() => {
+        setDraft(String(quantity.amount));
+        setEditing(true);
+      }}
+      hitSlop={8}
+      className="active:opacity-60"
+    >
+      <Text className="text-[13px] font-medium" style={{ color: colors.inkMuted }}>
+        {quantity.amount} {quantity.unit}
+      </Text>
+    </Pressable>
   );
 }
 
