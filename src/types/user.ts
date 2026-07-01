@@ -23,6 +23,5 @@ export interface UserProfile {
   sex: Sex;
   activityLevel: ActivityLevel;
   goals: UserGoals;
-  notificationsEnabled: boolean;
   aiSettings: AISettings;
 }

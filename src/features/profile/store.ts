@@ -11,7 +11,6 @@ const DEFAULT_PROFILE: UserProfile = {
   sex: "male",
   activityLevel: "moderate",
   goals: { dailyCalories: 2200, protein: 120, carbs: 200, fat: 65 },
-  notificationsEnabled: false,
   aiSettings: { useWebSearch: true, showSources: true },
 };
 

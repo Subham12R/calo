@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Switch, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as ImagePicker from "expo-image-picker";
 import { Image } from "expo-image";
 import {
   Activity,
-  Bell,
   BarChart3,
   Cake,
   ChevronRight,
@@ -30,7 +29,6 @@ import { BottomDock } from "@/components/navigation/BottomDock";
 import { colors } from "@/constants/colors";
 import { ACTIVITY_LABELS, computeRecommendedCalories, SEX_LABELS } from "@/features/profile/calculator";
 import { useNotes } from "@/features/notes/hooks";
-import { useNotificationsEnabled } from "@/features/notifications/hooks";
 import { useProfile, useUpdateGoals, useUpdateProfile } from "@/features/profile/hooks";
 import type { ActivityLevel, Sex, UserGoals, UserProfile } from "@/types/user";
 
@@ -183,36 +181,6 @@ function StaticRow({ icon, label, isLast, onPress }: StaticRowProps) {
   );
 }
 
-interface ToggleRowProps {
-  icon: LucideIcon;
-  label: string;
-  value: boolean;
-  onChange: (value: boolean) => void;
-  isLast?: boolean;
-}
-
-function ToggleRow({ icon, label, value, onChange, isLast }: ToggleRowProps) {
-  return (
-    <View
-      className="w-full flex-row items-center justify-between px-4 py-3"
-      style={isLast ? undefined : { borderBottomWidth: 1, borderBottomColor: colors.divider }}
-    >
-      <View className="flex-row items-center gap-3">
-        <Icon icon={icon} size={20} />
-        <Text className="text-[17px]" style={{ color: colors.ink }}>
-          {label}
-        </Text>
-      </View>
-      <Switch
-        value={value}
-        onValueChange={onChange}
-        trackColor={{ false: colors.divider, true: colors.accent }}
-        thumbColor={colors.surface}
-      />
-    </View>
-  );
-}
-
 function EditableName({ profile, onCommit }: { profile: UserProfile; onCommit: (name: string) => void }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(profile.name);
@@ -282,7 +250,6 @@ export default function ProfileScreen() {
   const profile = useProfile();
   const updateProfile = useUpdateProfile();
   const updateGoals = useUpdateGoals();
-  const [notificationsEnabled, setNotificationsEnabled] = useNotificationsEnabled();
 
   const remainingCalories =
     profile.goals.dailyCalories - notes.reduce((total, note) => total + note.nutrition.calories, 0);
@@ -458,12 +425,6 @@ export default function ProfileScreen() {
             style={{ backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.divider }}
           >
             <StaticRow icon={Cpu} label="AI Settings" onPress={() => router.push("/ai-settings")} />
-            <ToggleRow
-              icon={Bell}
-              label="Meal Reminders"
-              value={notificationsEnabled}
-              onChange={setNotificationsEnabled}
-            />
             <StaticRow icon={Lock} label="Privacy" onPress={() => router.push("/privacy")} />
             <StaticRow icon={Info} label="About" isLast onPress={() => router.push("/about")} />
           </View>
