@@ -1,98 +1,102 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useMemo, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { Flame } from "lucide-react-native";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Icon } from "@/components/common/Icon";
+import { Screen } from "@/components/common/Screen";
+import { ScreenHeader } from "@/components/common/ScreenHeader";
+import { Title } from "@/components/common/Typography";
+import { BottomDock } from "@/components/navigation/BottomDock";
+import { NoteCard } from "@/components/note/NoteCard";
+import { NoteInput } from "@/components/note/NoteInput";
+import { RemainingCaloriesSheet } from "@/components/note/RemainingCaloriesSheet";
+import { colors } from "@/constants/colors";
+import { useAddNote, useNotes } from "@/features/notes/hooks";
+import { computeStreak } from "@/features/notes/streak";
+import { useProfile } from "@/features/profile/hooks";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function Home() {
+  const notes = useNotes();
+  const addNote = useAddNote();
+  const profile = useProfile();
+  const [pendingId, setPendingId] = useState<string | null>(null);
+  const [answeredIds, setAnsweredIds] = useState<Set<string>>(new Set());
+  const [showCalorieSheet, setShowCalorieSheet] = useState(false);
+
+  const totals = useMemo(
+    () =>
+      notes.reduce(
+        (acc, note) => ({
+          calories: acc.calories + note.nutrition.calories,
+          protein: acc.protein + note.nutrition.protein,
+          carbs: acc.carbs + note.nutrition.carbs,
+          fat: acc.fat + note.nutrition.fat,
+        }),
+        { calories: 0, protein: 0, carbs: 0, fat: 0 },
+      ),
+    [notes],
+  );
+
+  const remainingCalories = profile.goals.dailyCalories - totals.calories;
+
+  const streak = useMemo(() => computeStreak(notes), [notes]);
+
+  const handleSubmit = (text: string) => {
+    const { id, done } = addNote(text);
+    setPendingId(id);
+
+    done.finally(() => {
+      setPendingId(null);
+      setAnsweredIds((prev) => new Set(prev).add(id));
+    });
+  };
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <Screen>
+      <ScreenHeader
+        right={
+          <View className="flex-row items-center gap-1">
+            <Icon icon={Flame} size={18} color={colors.streak} />
+            <Text className="text-[15px] font-semibold" style={{ color: colors.streak }}>
+              {streak}
+            </Text>
+          </View>
+        }
+      >
+        <Title>Calo</Title>
+      </ScreenHeader>
+
+      <ScrollView
+        className="flex-1 px-6"
+        contentContainerStyle={{ gap: 40, paddingTop: 12, paddingBottom: 180 }}
+        keyboardShouldPersistTaps="handled"
+      >
+        <NoteInput onSubmit={handleSubmit} />
+
+        <View className="w-full">
+          {notes.map((note) => (
+            <NoteCard
+              key={note.id}
+              note={note}
+              isPending={note.id === pendingId}
+              animateResponse={answeredIds.has(note.id)}
+            />
+          ))}
+        </View>
+      </ScrollView>
+
+      <BottomDock remainingCalories={remainingCalories} onCenterPress={() => setShowCalorieSheet(true)} />
+
+      <RemainingCaloriesSheet
+        visible={showCalorieSheet}
+        onClose={() => setShowCalorieSheet(false)}
+        remaining={remainingCalories}
+        dailyGoal={profile.goals.dailyCalories}
+        totals={totals}
+        proteinTarget={profile.goals.protein}
+        carbsTarget={profile.goals.carbs}
+        fatTarget={profile.goals.fat}
+      />
+    </Screen>
   );
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});

@@ -8,7 +8,8 @@
     "scheme": "calo",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.anonymous.calo"
     },
     "android": {
       "adaptiveIcon": {
@@ -21,7 +22,8 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "bundler": "metro"
     },
     "plugins": [
       "expo-router",
@@ -31,6 +33,18 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Calo uses your photo library so you can attach a picture of your food to a note."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#0055FF"
         }
       ]
     ],
