@@ -1,4 +1,6 @@
 # Calo
+<img width="1200" height="675" alt="709shots_so" src="https://github.com/user-attachments/assets/61fc6ee9-d368-478d-b058-5eb8648f774e" />
+<img width="1200" height="675" alt="main" src="https://github.com/user-attachments/assets/c5be14cd-b995-4fa3-ac88-5267a9151e83" />
 
 > Write naturally. Track effortlessly.
 
