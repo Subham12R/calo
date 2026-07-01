@@ -1,56 +1,290 @@
-# Welcome to your Expo app 👋
+# Calo
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+> Write naturally. Track effortlessly.
 
-## Get started
+Calo is an AI-powered calorie and nutrition journal built with Expo and React Native.
 
-1. Install dependencies
+Instead of manually searching foods, scanning barcodes, or logging macros, simply write what you ate.
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+For lunch I had a KFC Chicken Burger and fries.
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+AI instantly understands the meal and returns structured nutrition.
 
-### Other setup steps
+```
+Lunch • 545 kcal
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Protein 23g
+Carbs 60g
+Fat 20g
+```
 
-## Learn more
+No complicated tracking.
 
-To learn more about developing your project with Expo, look at the following resources:
+No endless forms.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Just write.
 
-## Join the community
+---
 
-Join our community of developers creating universal apps.
+# Philosophy
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Logging food should feel as natural as writing a note.
+
+Calo combines the simplicity of a notes app with the intelligence of AI to make nutrition tracking effortless.
+
+The user writes.
+
+AI understands.
+
+---
+
+# Features
+
+- Natural language food logging
+- AI calorie estimation
+- AI macro estimation
+- Expandable nutrition breakdown
+- Daily calorie tracking
+- Calendar history
+- Beautiful timeline interface
+- Native iOS & Android experience
+- Offline-first storage
+- Cross-platform
+
+---
+
+# Tech Stack
+
+## Mobile
+
+- Expo SDK 57
+- React Native
+- TypeScript
+- Expo Router
+- NativeWind
+- React Native Reanimated
+- React Native MMKV
+
+## State & Data
+
+- TanStack React Query
+- Axios
+- Zod
+- React Hook Form
+
+## AI
+
+- OpenAI Compatible APIs
+- Anthropic
+- Custom AI Providers
+
+---
+
+# Design Inspiration
+
+Calo is inspired by
+
+- Apple Notes
+- Apple Health
+- Arc Browser
+- Linear
+- Craft
+- Notion Mobile
+
+The design principles are
+
+- Minimal
+- Calm
+- Content-first
+- Premium
+- Native feeling
+- Whitespace over decoration
+
+---
+
+# Folder Structure
+
+```
+src
+├── app
+├── assets
+├── components
+│   ├── common
+│   ├── dock
+│   ├── note
+│   └── ui
+├── constants
+├── features
+│   ├── notes
+│   ├── nutrition
+│   ├── calendar
+│   └── profile
+├── hooks
+├── lib
+├── providers
+├── services
+└── types
+```
+
+---
+
+# How It Works
+
+```
+User writes
+
+↓
+
+"For lunch I had a KFC Chicken Burger."
+
+↓
+
+AI processes the note
+
+↓
+
+{
+  meal: "Lunch",
+  calories: 545,
+  protein: 23,
+  carbs: 60,
+  fat: 20
+}
+
+↓
+
+Timeline updates
+
+↓
+
+Remaining calories animate
+```
+
+---
+
+# Screens
+
+### Home
+
+A timeline of food notes with AI-generated nutrition summaries.
+
+### Calendar
+
+View your daily nutrition history and trends.
+
+### Profile
+
+Manage goals, preferences, and personal settings.
+
+---
+
+# Roadmap
+
+## Phase 1
+
+- Timeline
+- Floating input
+- Bottom dock
+- AI nutrition summaries
+- Expandable nutrition cards
+
+## Phase 2
+
+- AI meal parsing
+- Meal editing
+- Daily calorie goals
+- Calendar analytics
+
+## Phase 3
+
+- Photo recognition
+- Voice logging
+- Apple Health integration
+- Widgets
+- AI nutrition insights
+
+---
+
+# Development
+
+Install dependencies
+
+```bash
+npm install
+```
+
+Start Metro
+
+```bash
+npx expo start
+```
+
+Run iOS
+
+```bash
+npx expo run:ios
+```
+
+Run Android
+
+```bash
+npx expo run:android
+```
+
+---
+
+# Architecture
+
+```
+UI
+
+↓
+
+Hooks
+
+↓
+
+Services
+
+↓
+
+API
+
+↓
+
+AI
+
+↓
+
+Structured Nutrition
+```
+
+The UI never communicates directly with the AI.
+
+AI only returns structured nutrition data that the app renders.
+
+---
+
+# Vision
+
+Calo isn't another calorie tracker.
+
+It's the fastest and most natural way to remember what you ate.
+
+Write naturally.
+
+AI handles the rest.
+
+---
+
+## Status
+
+🚧 Currently in active development.
+
+---
+
+## License
+
+MIT
